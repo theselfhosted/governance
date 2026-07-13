@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability Reporting
+    url: https://github.com/theselfhosted/.github/security/advisories/new
+    about: Please report security vulnerabilities privately — do not open a public issue. See SECURITY.md.
+  - name: Support / Usage Question
+    url: https://github.com/orgs/theselfhosted/discussions
+    about: For general questions and discussion, please use GitHub Discussions.

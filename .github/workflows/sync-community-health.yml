@@ -1,0 +1,66 @@
+name: Sync community health files
+
+# Mirrors community-health/live/ (the canonical source in this repo) into
+# the theselfhosted/.github repo, since GitHub only applies org-wide default
+# community health files from a repository literally named ".github".
+# See community-health/README.md for the full explanation and one-time setup.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "community-health/live/**"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required secret
+        run: |
+          if [ -z "${{ secrets.COMMUNITY_HEALTH_SYNC_TOKEN }}" ]; then
+            echo "::error::COMMUNITY_HEALTH_SYNC_TOKEN secret is not set. See community-health/README.md for one-time setup steps (create theselfhosted/.github and a fine-grained PAT)."
+            exit 1
+          fi
+
+      - name: Checkout governance (source of truth)
+        uses: actions/checkout@v4
+        with:
+          path: source
+          sparse-checkout: |
+            community-health/live
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout theselfhosted/.github (sync target)
+        uses: actions/checkout@v4
+        with:
+          repository: theselfhosted/.github
+          token: ${{ secrets.COMMUNITY_HEALTH_SYNC_TOKEN }}
+          path: target
+
+      - name: Mirror live health files into target repo
+        run: |
+          set -euo pipefail
+          rsync -av --delete \
+            --exclude '.git' \
+            source/community-health/live/ \
+            target/
+
+      - name: Commit and push if changed
+        working-directory: target
+        run: |
+          set -euo pipefail
+          git config user.name "theselfhosted-sync-bot"
+          git config user.email "theselfhostedcompany@gmail.com"
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "No changes to sync."
+            exit 0
+          fi
+          git add -A
+          git commit -m "chore: sync community health files from theselfhosted/governance
+
+Source: ${{ github.repository }}@${{ github.sha }}"
+          git push
