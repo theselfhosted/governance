@@ -60,7 +60,6 @@ jobs:
             exit 0
           fi
           git add -A
-          git commit -m "chore: sync community health files from theselfhosted/governance
-
-Source: ${{ github.repository }}@${{ github.sha }}"
+          git commit -m "chore: sync community health files from theselfhosted/governance" \
+            -m "Source: ${{ github.repository }}@${{ github.sha }}"
           git push
